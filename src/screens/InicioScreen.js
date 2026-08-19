@@ -38,7 +38,7 @@ const SOLUCIONES = [
     {
         id: 's1',
         nombre: 'Gestor de Activos & Stock',
-        descripcion: 'Centraliza existencias, lectura de códigos QR y alertas dinámicas de reposición crítica.',
+        descripcion: 'Centraliza existencias, lectura de códigos QR y alertas dinámicas de reposiciones críticas.',
         categoria: 'Módulo Principal',
         icono: 'cube-scan',
         pantalla: 'Productos',
