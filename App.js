@@ -1,15 +1,18 @@
 import React from 'react';
-import { StyleSheet, View, Image } from 'react-native';
+import { StyleSheet, View, Image, StatusBar } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { PaperProvider, MD3LightTheme, Appbar, Text } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import InicioScreen from './src/screens/InicioScreen';
 import ProductosScreen from './src/screens/ProductosScreen';
 import ContactoScreen from './src/screens/ContactoScreen';
+import NuevoProductoScreen from './src/screens/NuevoProductoScreen';
 
 const Tab = createBottomTabNavigator();
+const Stack = createNativeStackNavigator();
 
 const theme = {
   ...MD3LightTheme,
@@ -24,66 +27,80 @@ const theme = {
   },
 };
 
+function MainTabs() {
+  return (
+    <>
+      <StatusBar barStyle="light-content" backgroundColor="#250146" />
+      <Appbar.Header style={styles.header}>
+        <View style={styles.headerContainer}>
+          <Image
+            source={require('./assets/image.png')}
+            style={styles.headerLogo}
+          />
+          <View style={styles.headerTextContainer}>
+            <Text style={styles.headerTitle}>StockVelia</Text>
+            <Text style={styles.headerSubtitle}>Plataforma de Trazabilidad Comercial</Text>
+          </View>
+        </View>
+      </Appbar.Header>
+
+      <Tab.Navigator
+        screenOptions={({ route }) => ({
+          headerShown: false,
+          tabBarActiveTintColor: '#6818A5',
+          tabBarInactiveTintColor: '#8A7A9E',
+          tabBarStyle: {
+            backgroundColor: '#FFFFFF',
+            height: 68,
+            paddingBottom: 10,
+            paddingTop: 8,
+            borderTopWidth: 1,
+            borderTopColor: 'rgba(104, 24, 165, 0.08)',
+            elevation: 10,
+            shadowColor: '#130029',
+            shadowOffset: { width: 0, height: -2 },
+            shadowOpacity: 0.06,
+            shadowRadius: 6,
+          },
+          tabBarLabelStyle: {
+            fontSize: 11,
+            fontWeight: '800',
+            textAlign: 'center',
+            letterSpacing: 0.2,
+          },
+          tabBarIcon: ({ color, focused }) => {
+            let iconName;
+
+            if (route.name === 'Inicio') {
+              iconName = focused ? 'view-dashboard' : 'view-dashboard-outline';
+            } else if (route.name === 'Productos') {
+              iconName = focused ? 'cube' : 'cube-outline';
+            } else if (route.name === 'Contacto') {
+              iconName = focused ? 'headset' : 'headset';
+            }
+
+            return <MaterialCommunityIcons name={iconName} size={24} color={color} />;
+          },
+        })}
+      >
+        <Tab.Screen name="Inicio" component={InicioScreen} />
+        <Tab.Screen name="Productos" component={ProductosScreen} />
+        <Tab.Screen name="Contacto" component={ContactoScreen} />
+      </Tab.Navigator>
+    </>
+  );
+}
+
 export default function App() {
   return (
     <PaperProvider theme={theme}>
       <NavigationContainer>
-        <Appbar.Header style={styles.header}>
-          <View style={styles.headerContainer}>
-            <Image
-              source={require('./assets/image.png')}
-              style={styles.headerLogo}
-            />
-            <View style={styles.headerTextContainer}>
-              <Text style={styles.headerTitle}>StockVelia</Text>
-              <Text style={styles.headerSubtitle}>Plataforma de Trazabilidad Comercial</Text>
-            </View>
-          </View>
-        </Appbar.Header>
-
-        <Tab.Navigator
-          screenOptions={({ route }) => ({
-            headerShown: false,
-            tabBarActiveTintColor: '#6818A5',
-            tabBarInactiveTintColor: '#8A7A9E',
-            tabBarStyle: {
-              backgroundColor: '#FFFFFF',
-              height: 68,
-              paddingBottom: 10,
-              paddingTop: 8,
-              borderTopWidth: 1,
-              borderTopColor: 'rgba(104, 24, 165, 0.08)',
-              elevation: 10,
-              shadowColor: '#130029',
-              shadowOffset: { width: 0, height: -2 },
-              shadowOpacity: 0.06,
-              shadowRadius: 6,
-            },
-            tabBarLabelStyle: {
-              fontSize: 11,
-              fontWeight: '800',
-              textAlign: 'center',
-              letterSpacing: 0.2,
-            },
-            tabBarIcon: ({ color, focused }) => {
-              let iconName;
-
-              if (route.name === 'Inicio') {
-                iconName = focused ? 'view-dashboard' : 'view-dashboard-outline';
-              } else if (route.name === 'Productos') {
-                iconName = focused ? 'cube' : 'cube-outline';
-              } else if (route.name === 'Contacto') {
-                iconName = focused ? 'headset' : 'headset';
-              }
-
-              return <MaterialCommunityIcons name={iconName} size={24} color={color} />;
-            },
-          })}
-        >
-          <Tab.Screen name="Inicio" component={InicioScreen} />
-          <Tab.Screen name="Productos" component={ProductosScreen} />
-          <Tab.Screen name="Contacto" component={ContactoScreen} />
-        </Tab.Navigator>
+        <Stack.Navigator screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="MainTabs" component={MainTabs} />
+          
+          <Stack.Screen name="NuevoProducto" component={NuevoProductoScreen} />
+          <Stack.Screen name="RegistrarProducto" component={NuevoProductoScreen} />
+        </Stack.Navigator>
       </NavigationContainer>
     </PaperProvider>
   );
