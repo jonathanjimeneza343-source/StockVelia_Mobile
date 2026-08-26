@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { StyleSheet, View, ScrollView, Alert, Image, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card, Text, Button, Badge, Surface, TouchableRipple } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const PRODUCTOS_DESTACADOS = [
     {
@@ -73,7 +74,46 @@ const SOLUCIONES = [
     },
 ];
 
-export default function InicioScreen({ navigation }) {
+export default function InicioScreen({ navigation, route }) {
+    const [nombreUsuario, setNombreUsuario] = useState('Usuario');
+
+    useEffect(() => {
+        const obtenerNombreUsuario = async () => {
+            // 1. Verificamos si viene directamente en los parámetros de navegación (ej. route.params.user.nombre o route.params.nombreUsuario)
+            const paramUser = route?.params?.user;
+            if (paramUser && typeof paramUser === 'object' && paramUser.nombre) {
+                setNombreUsuario(paramUser.nombre);
+                return;
+            }
+            if (route?.params?.nombreUsuario) {
+                setNombreUsuario(route.params.nombreUsuario);
+                return;
+            }
+            if (route?.params?.usuario) {
+                setNombreUsuario(route.params.usuario);
+                return;
+            }
+
+            // 2. Si no viene en parámetros, intentamos buscarlo en AsyncStorage usando la sesión activa
+            try {
+                const activeEmail = await AsyncStorage.getItem('usuarioActivoEmail');
+                if (activeEmail) {
+                    const storedUser = await AsyncStorage.getItem(`user_${activeEmail}`);
+                    if (storedUser) {
+                        const parsedUser = JSON.parse(storedUser);
+                        if (parsedUser && parsedUser.nombre) {
+                            setNombreUsuario(parsedUser.nombre);
+                        }
+                    }
+                }
+            } catch (error) {
+                console.log('Error al recuperar el usuario de AsyncStorage', error);
+            }
+        };
+
+        obtenerNombreUsuario();
+    }, [route?.params]);
+
     const navegarA = (nombrePantalla, params = {}) => {
         if (!navigation) {
             Alert.alert('StockVelia', `Navegando a: ${nombrePantalla}`);
@@ -104,6 +144,11 @@ export default function InicioScreen({ navigation }) {
                         </View>
                         <Text style={styles.pageTitle}>Ecosistema de Operación</Text>
                     </View>
+
+                    <Text style={styles.welcomeUserText}>
+                        ¡Bienvenido, <Text style={styles.welcomeUserHighlight}>{nombreUsuario}</Text>!
+                    </Text>
+
                     <Text style={styles.pageSubtitle}>Panel general de control, métricas y trazabilidad comercial</Text>
                 </View>
 
@@ -299,10 +344,21 @@ const styles = StyleSheet.create({
         letterSpacing: -0.5,
         lineHeight: 28,
     },
+    welcomeUserText: {
+        fontSize: 15,
+        fontWeight: '600',
+        color: '#6E627E',
+        marginTop: 6,
+        paddingLeft: 42,
+    },
+    welcomeUserHighlight: {
+        color: '#6818A5',
+        fontWeight: '800',
+    },
     pageSubtitle: {
         fontSize: 13,
         color: '#6E627E',
-        marginTop: 4,
+        marginTop: 2,
         fontWeight: '500',
         paddingLeft: 42,
     },

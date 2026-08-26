@@ -10,6 +10,9 @@ import InicioScreen from './src/screens/InicioScreen';
 import ProductosScreen from './src/screens/ProductosScreen';
 import ContactoScreen from './src/screens/ContactoScreen';
 import NuevoProductoScreen from './src/screens/NuevoProductoScreen';
+import LoginScreen from './src/screens/LoginScreen';
+import RegisterScreen from './src/screens/RegisterScreen';
+import ScannerLevelScreen from './src/screens/ScannerLevelScreen'; // <- Tu pantalla del giroscopio
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -27,20 +30,30 @@ const theme = {
   },
 };
 
-function MainTabs() {
+function MainTabs({ navigation }) {
   return (
     <>
       <StatusBar barStyle="light-content" backgroundColor="#250146" />
       <Appbar.Header style={styles.header}>
         <View style={styles.headerContainer}>
-          <Image
-            source={require('./assets/image.png')}
-            style={styles.headerLogo}
-          />
-          <View style={styles.headerTextContainer}>
-            <Text style={styles.headerTitle}>StockVelia</Text>
-            <Text style={styles.headerSubtitle}>Plataforma de Trazabilidad Comercial</Text>
+          <View style={styles.headerLeftGroup}>
+            <Image
+              source={require('./assets/image.png')}
+              style={styles.headerLogo}
+            />
+            <View style={styles.headerTextContainer}>
+              <Text style={styles.headerTitle}>StockVelia</Text>
+              <Text style={styles.headerSubtitle}>Plataforma de Trazabilidad Comercial</Text>
+            </View>
           </View>
+
+          <Appbar.Action
+            icon="logout"
+            color="#FFFFFF"
+            onPress={() => navigation.replace('Login')}
+            accessibilityLabel="Cerrar sesión"
+            style={styles.logoutButton}
+          />
         </View>
       </Appbar.Header>
 
@@ -76,7 +89,9 @@ function MainTabs() {
             } else if (route.name === 'Productos') {
               iconName = focused ? 'cube' : 'cube-outline';
             } else if (route.name === 'Contacto') {
-              iconName = focused ? 'headset' : 'headset';
+              iconName = focused ? 'headset' : 'headset-outline';
+            } else if (route.name === 'Nivelador') { // Ícono para la pestaña del giroscopio
+              iconName = focused ? 'spirit-level' : 'cellphone-screenshot';
             }
 
             return <MaterialCommunityIcons name={iconName} size={24} color={color} />;
@@ -85,6 +100,7 @@ function MainTabs() {
       >
         <Tab.Screen name="Inicio" component={InicioScreen} />
         <Tab.Screen name="Productos" component={ProductosScreen} />
+        <Tab.Screen name="Nivelador" component={ScannerLevelScreen} />
         <Tab.Screen name="Contacto" component={ContactoScreen} />
       </Tab.Navigator>
     </>
@@ -95,9 +111,12 @@ export default function App() {
   return (
     <PaperProvider theme={theme}>
       <NavigationContainer>
-        <Stack.Navigator screenOptions={{ headerShown: false }}>
+        <Stack.Navigator initialRouteName="Login" screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="Login" component={LoginScreen} />
+          <Stack.Screen name="Register" component={RegisterScreen} />
+
           <Stack.Screen name="MainTabs" component={MainTabs} />
-          
+
           <Stack.Screen name="NuevoProducto" component={NuevoProductoScreen} />
           <Stack.Screen name="RegistrarProducto" component={NuevoProductoScreen} />
         </Stack.Navigator>
@@ -126,29 +145,40 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    justifyContent: 'space-between',
+  },
+  headerLeftGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
   },
   headerLogo: {
-    width: 54,
-    height: 54,
+    width: 48,
+    height: 48,
     resizeMode: 'contain',
   },
   headerTextContainer: {
     justifyContent: 'center',
+    flex: 1,
+    paddingLeft: 4,
   },
   headerTitle: {
     color: '#FFFFFF',
     fontWeight: '900',
-    fontSize: 23,
-    lineHeight: 27,
+    fontSize: 21,
+    lineHeight: 25,
     letterSpacing: -0.5,
   },
   headerSubtitle: {
     color: '#EBD3FF',
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '600',
     opacity: 0.9,
     marginTop: 1,
-    letterSpacing: 0.2,
+    letterSpacing: 0.1,
+  },
+  logoutButton: {
+    margin: 0,
   },
 });
